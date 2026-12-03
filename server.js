@@ -60,7 +60,8 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(express.static(__dirname, { dotfiles: 'ignore' }));
+const PUBLIC_DIR = path.join(__dirname, 'public');
+app.use(express.static(PUBLIC_DIR, { dotfiles: 'ignore' }));
 
 function getApiKey() {
   const key = (process.env.GEMINI_API_KEY || '').trim();
@@ -340,7 +341,7 @@ app.post('/api/chat', chatRateLimiter, async (req, res) => {
 });
 
 app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
+  res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
 });
 
 app.listen(PORT, '0.0.0.0', () => {

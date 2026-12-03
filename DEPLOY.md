@@ -1,65 +1,70 @@
-# 🚀 Deploying JIIVA's CHATBOT on Render (Free Tier)
+# 🚀 Deploying JIIVA's CHATBOT on Netlify
 
-Follow these step-by-step instructions to publish **JIIVA's CHATBOT** live on the internet using **GitHub** and **Render** so anyone can open it from a phone, tablet, or school projector!
+Follow these exact steps to push **JIIVA's CHATBOT** to GitHub and deploy it on **Netlify** using serverless functions (`netlify/functions/chat.js` and `netlify/functions/health.js`).
 
 ---
 
-## Step 1: Verify Secret Files Are Protected
-Before pushing to GitHub, make sure you never upload your secret `.env` file:
-- `.gitignore` already excludes `.env` and `node_modules/`.
-- `.env.example` contains placeholder values only.
+## Step 1: Verify Secrets Are Excluded
+Before pushing to GitHub:
+- Confirm `.gitignore` contains `.env`, `node_modules/`, and `.netlify/`.
+- Confirm `.env.example` contains placeholder values only (no real API key).
 
 ---
 
 ## Step 2: Push Your Project to GitHub
-1. Go to [https://github.com/new](https://github.com/new) and create a new repository (for example: `jiivas-chatbot`).
-   - Do **not** initialize it with a README, `.gitignore`, or license (this project already has them).
+1. Go to [https://github.com/new](https://github.com/new) and create a new repository (e.g., `jiivas-chatbot`).
+   - Do **not** add a README, `.gitignore`, or license when creating it on GitHub.
 2. Open a terminal inside `c:\Users\ganes\Downloads\chatbot` and run (replace `YOUR_USERNAME` with your GitHub username):
    ```bash
+   git add .
+   git commit -m "Prepare JIIVA's CHATBOT for Netlify serverless deployment"
    git branch -M main
    git remote add origin https://github.com/YOUR_USERNAME/jiivas-chatbot.git
    git push -u origin main
    ```
-3. Refresh your GitHub repository page and confirm that `.env` and `node_modules` are **NOT** listed there.
+3. Refresh your GitHub repository page and make sure `.env`, `node_modules`, and `.netlify` are **not** uploaded.
 
 ---
 
-## Step 3: Deploy on Render (Free Tier)
-1. Sign up or log in at [https://dashboard.render.com](https://dashboard.render.com).
-2. Click **New +** → **Web Service**.
-3. Connect your GitHub account and select your `jiivas-chatbot` repository.
-4. Fill in these exact settings:
-   - **Name:** `jiivas-chatbot` (or any name you like)
-   - **Language / Runtime:** `Node`
-   - **Branch:** `main`
-   - **Build Command:** `npm install`
-   - **Start Command:** `npm start`
-   - **Instance Type:** **Free**
-5. Scroll down to **Environment Variables** and click **Add Environment Variable** for each of these:
+## Step 3: Deploy on Netlify
+1. Log in or sign up at [https://app.netlify.com](https://app.netlify.com).
+2. Click **Add new site** → **Import an existing project**.
+3. Choose **Deploy with GitHub**, authorize Netlify, and select your `jiivas-chatbot` repository.
+4. Confirm the build settings (Netlify reads these automatically from `netlify.toml`):
+   - **Base directory:** *(leave blank)*
+   - **Build command:** *(leave blank — no build step needed)*
+   - **Publish directory:** `public`
+   - **Functions directory:** `netlify/functions`
+5. Before clicking deploy (or right after under **Site configuration → Environment variables**), click **Add environment variables** and add:
 
    | Key | Value |
    | :--- | :--- |
-   | `GEMINI_API_KEY` | Your real Google Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey) |
+   | `GEMINI_API_KEY` | Your Google Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey) |
    | `GEMINI_MODEL` | `gemini-3.5-flash-lite` |
 
-   *(Do **not** set `PORT`—Render automatically assigns `PORT` for you, and `server.js` reads `process.env.PORT`.)*
-
-6. Click **Create Web Service**.
+6. Click **Deploy site** (if you added environment variables after the first deploy, click **Deploys → Trigger deploy → Clear cache and deploy site** so the serverless functions pick them up).
 
 ---
 
-## Step 4: Verify Your Live App
-1. Wait 1–2 minutes for Render to run `npm install` and `npm start`.
-2. Once the deploy log says **Your service is live**, click the `.onrender.com` URL at the top of the dashboard!
-3. Check the health endpoint at `https://your-app-name.onrender.com/api/health` — it should return:
+## Step 4: Verify the Live Netlify Site
+1. Open your Netlify URL (e.g., `https://your-site-name.netlify.app`).
+2. Visit `https://your-site-name.netlify.app/api/health` and confirm it returns:
    ```json
    { "status": "ok", "keyLoaded": true, "model": "gemini-3.5-flash-lite" }
    ```
-4. Send a test question like **"Why is the sky blue?"** and confirm you see the **🟢 Connected** badge and a live Gemini reply.
+3. On the main page, confirm the top badge shows **🟢 Connected**, then test sending **"Why is the sky blue?"** and a follow-up question to confirm conversation memory works!
 
 ---
 
-## 💡 Expo Tips for Render Free Tier
-- **Cold starts:** Render's free tier puts idle services to sleep after 15 minutes of inactivity. Open your `.onrender.com` URL 1–2 minutes before judges visit your booth so it wakes up (~30–50 seconds).
-- **Rate limiting built in:** `server.js` limits `/api/chat` to **20 requests per minute per IP**, caps request bodies at **50kb**, and caps user messages at **1000 characters** so your public Gemini key stays protected.
-- **Offline fallback:** If your API quota runs out or internet drops at the expo, JIIVA's CHATBOT automatically switches to **Offline demo mode** with 20+ built-in science Q&As.
+## 💻 Running Locally
+You can run the project locally in either mode:
+- **Netlify Serverless Mode (recommended):**
+  ```bash
+  npm run dev
+  ```
+  Opens via Netlify Dev (usually `http://localhost:8888`) using `netlify/functions/chat.js` and `netlify/functions/health.js`.
+- **Express Standalone Mode (or Windows `start.bat`):**
+  ```bash
+  npm start
+  ```
+  Serves `public/` and `/api/*` from `server.js` on `http://localhost:3000`.
