@@ -1,0 +1,26 @@
+{
+  "name": "jiivas-chatbot",
+  "version": "1.0.0",
+  "description": "JIIVA's CHATBOT — Futuristic AI Science Tutor for Science Expo 2026",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "chatbot",
+    "science-expo",
+    "gemini",
+    "express",
+    "ai-tutor"
+  ],
+  "author": "JIIVA",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
