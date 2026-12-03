@@ -1,16 +1,7 @@
-const fs = require('fs');
+require('dotenv').config({ path: require('path').join(__dirname, '.env') });
+
 const os = require('os');
 const path = require('path');
-
-try {
-  const envPath = path.join(__dirname, '.env');
-  if (fs.existsSync(envPath)) {
-    require('dotenv').config({ path: envPath });
-  }
-} catch {
-  // Hosting platforms (e.g. Render) provide environment variables without a .env file
-}
-
 const express = require('express');
 
 const app = express();
@@ -355,6 +346,6 @@ app.listen(PORT, '0.0.0.0', () => {
   } else {
     console.log('   LAN/Wi-Fi : Not connected to a network');
   }
-  console.log(`   keyLoaded : ${isKeyLoaded()}`);
+  console.log(`GEMINI_API_KEY loaded: ${isKeyLoaded()}`);
   console.log(`   model     : ${activeModel}\n`);
 });
